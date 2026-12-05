@@ -1,12 +1,57 @@
-/* Barra superior: logotipo, enlaces y botón Ingreso. */
+/* Barra superior: fija, con desenfoque, enlaces con subrayado animado y botón Ingreso. */
+
+/* La barra fija tapa el inicio de cada sección al saltar por ancla: se compensa. */
+html {
+    scroll-padding-top: calc(4.5rem + env(safe-area-inset-top, 0px));
+}
+
+/* ---------- Contenedor fijo ---------- */
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    padding-top: env(safe-area-inset-top, 0px);
+    background: color-mix(in srgb, var(--bg) 78%, transparent);
+    -webkit-backdrop-filter: blur(12px) saturate(1.4);
+    backdrop-filter: blur(12px) saturate(1.4);
+}
+
+/* Línea inferior: sin soporte de scroll-driven queda siempre visible. */
+.topbar::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: var(--line);
+}
+
+@supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+        .topbar::after {
+            opacity: 0;
+            animation: nav-line linear both;
+            animation-timeline: scroll(root);
+            animation-range: 0 80px;
+        }
+
+        @keyframes nav-line {
+            to { opacity: 1; }
+        }
+    }
+}
+
+/* ---------- Barra ---------- */
 nav {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 1.25rem 0;
+    padding: .9rem 0;
     gap: 1rem
 }
 
+/* ---------- Logotipo ---------- */
 .brand {
     font: 400 1.45rem var(--serif);
     text-decoration: none;
@@ -20,6 +65,11 @@ nav {
     height: 1.7rem;
     object-fit: contain;
     display: block;
+    transition: transform .4s cubic-bezier(.3, 1.6, .5, 1);
+}
+
+.brand:hover img {
+    transform: rotate(-10deg) scale(1.1);
 }
 
 .brand svg {
@@ -27,6 +77,7 @@ nav {
     height: 1.7rem
 }
 
+/* ---------- Enlaces ---------- */
 nav .links {
     display: flex;
     gap: 1.75rem;
@@ -35,12 +86,68 @@ nav .links {
 }
 
 nav .links a {
+    position: relative;
+    padding: .35rem 0;
     text-decoration: none;
-    color: var(--muted)
+    color: var(--muted);
+    transition: color .2s;
 }
 
-nav .links a:hover {
+nav .links a::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--brand);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform .28s cubic-bezier(.6, 0, .2, 1);
+}
+
+nav .links a:hover,
+nav .links a:focus-visible,
+nav .links a[aria-current="true"] {
     color: var(--ink)
+}
+
+nav .links a:hover::after,
+nav .links a:focus-visible::after,
+nav .links a[aria-current="true"]::after {
+    transform: scaleX(1);
+}
+
+/* ---------- Botón Ingreso ---------- */
+nav .btn.sm:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 18px -10px rgba(56, 102, 65, .6);
+}
+
+nav .btn.sm:active {
+    transform: scale(.97);
+}
+
+/* ---------- Entrada al cargar ---------- */
+@media (prefers-reduced-motion: no-preference) {
+    nav > * {
+        animation: nav-in .6s cubic-bezier(.2, .7, .2, 1) backwards;
+    }
+
+    nav > :nth-child(2) { animation-delay: .08s; }
+    nav > :nth-child(3) { animation-delay: .16s; }
+
+    @keyframes nav-in {
+        from { opacity: 0; transform: translateY(-8px); }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    nav .links a::after,
+    .brand img {
+        transition: none;
+    }
 }
 
 @media(max-width:700px) {
@@ -49,6 +156,7 @@ nav .links a:hover {
     }
 }
 
+/* ---------- Logo en SVG (compatibilidad) ---------- */
 .brand svg rect {
     fill: var(--brand)
 }
